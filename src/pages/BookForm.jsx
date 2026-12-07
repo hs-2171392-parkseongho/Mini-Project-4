@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { API_URL } from '../api/books';
+import { authHeaders } from '../api/auth';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const emptyForm = { title: "", author: "", content: "" };
@@ -65,7 +66,7 @@ export default function BookForm() {
   async function addBook(title, author, content, now) {
     const res = await fetch(API_URL, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', ...authHeaders()},
       body: JSON.stringify({
         title: title,
         author: author,
@@ -112,7 +113,7 @@ export default function BookForm() {
       const res = isEdit
         ? await fetch(bookUrl, {
             method: 'PATCH',
-            headers: {'Content-Type': 'application/json'},
+            headers: {'Content-Type': 'application/json', ...authHeaders()},
             body: JSON.stringify({ ...changes, updatedAt: now })
           })
         : await addBook(title, author, content, now);

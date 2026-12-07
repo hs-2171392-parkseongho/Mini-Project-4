@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { API_URL } from '../api/books';
+import { setAccessToken } from '../api/auth';
 
 export default function Login() {
 	const [email, setEmail] = useState("");
@@ -56,7 +57,7 @@ export default function Login() {
         throw new Error("로그인 응답에 인증 토큰이 없습니다.");
       }
 
-      localStorage.setItem("accessToken", data.accessToken);
+      setAccessToken(data.accessToken);
       showNotice("✅ 로그인에 성공했습니다.", true);
     } catch (err) {
       showNotice("⚠️ 로그인에 실패했습니다.\n" + err.message);

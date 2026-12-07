@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_URL } from "../api/books";
+import { authHeaders, clearAccessToken, getAccessToken } from "../api/auth";
 
 const MAX_LENGTH = 500;
 
 export default function BookComments({ bookId }) {
   const bookPath = `/books/${encodeURIComponent(bookId)}`;
   const endpoint = `${API_URL}/${encodeURIComponent(bookId)}/comments`;
-  const [token, setToken] = useState(() => localStorage.getItem("accessToken"));
+  const [token, setToken] = useState(getAccessToken);
   const [comments, setComments] = useState([]);
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(true);
@@ -67,13 +68,13 @@ export default function BookComments({ bookId }) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...authHeaders(),
         },
         body: JSON.stringify({ content: message }),
       });
       if (response.status === 401) {
-        if (localStorage.getItem("accessToken") === token) {
-          localStorage.removeItem("accessToken");
+        if (getAccessToken() === token) {
+          clearAccessToken();
         }
         setToken(null);
         throw new Error("댓글을 작성하려면 다시 로그인해 주세요.");

@@ -1,6 +1,29 @@
-import { NavLink, Link, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+
+import { clearAccessToken, isLoggedIn as hasToken } from "../api/auth";
 
 export default function Layout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isLoggedIn, setIsLoggedIn] = useState(hasToken);
+
+  // 페이지 이동(로그인 성공 후 이동 포함)과 다른 탭의 변경 시 토큰 상태 재확인
+  useEffect(() => {
+    setIsLoggedIn(hasToken());
+  }, [location]);
+  useEffect(() => {
+    const sync = () => setIsLoggedIn(hasToken());
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  function handleLogout() {
+    clearAccessToken();
+    setIsLoggedIn(false);
+    navigate("/");
+  }
+
   return (
     <div className="d-flex flex-column min-vh-100 app-bg">
       <nav
@@ -28,9 +51,19 @@ export default function Layout() {
             <NavLink className="nav-link nav-pill" to="/books/new" end>
               📝<span className="d-none d-sm-inline"> 새 </span>도서 등록
             </NavLink>
-            <NavLink className="nav-link nav-pill" to="/auth/login" end>
-              🔐<span className="d-none d-sm-inline"> 로그인</span>
-            </NavLink>
+            {isLoggedIn ? (
+              <button
+                type="button"
+                className="nav-link nav-pill btn btn-link"
+                onClick={handleLogout}
+              >
+                🔓<span className="d-none d-sm-inline"> 로그아웃</span>
+              </button>
+            ) : (
+              <NavLink className="nav-link nav-pill" to="/auth/login" end>
+                🔐<span className="d-none d-sm-inline"> 로그인</span>
+              </NavLink>
+            )}
           </div>
         </div>
       </nav>

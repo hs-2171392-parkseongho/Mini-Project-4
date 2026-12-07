@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../api/books";
+import { authHeaders, clearAccessToken, isLoggedIn } from "../api/auth";
 import BookComments from "../components/BookComments";
 import CoverGenerator from "../components/CoverGenerator";
 
@@ -11,9 +12,7 @@ function BookReactionButtons() {
   const [myReaction, setMyReaction] = useState(null);
 
   function handleReaction(type) {
-    // 로그인 처리에서 사용하는 토큰 저장 위치와 일치시키기
-    const accessToken = localStorage.getItem("accessToken");
-    if (!accessToken || !accessToken.trim()) {
+    if (!isLoggedIn()) {
       loginDialog.current?.showModal();
       return;
     }
@@ -163,8 +162,13 @@ export default function BookDetail() {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
+        headers: {...authHeaders()}
       });
 
+      if (response.status === 401) {
+        clearAccessToken();
+        throw new Error("로그인 후 삭제할 수 있습니다.");
+      }
       if (!response.ok) {
         throw new Error("도서를 삭제하지 못했습니다.");
       }
